@@ -20,7 +20,7 @@ import java.util.Map;
 @Document(collection = "activities")
 public class Activity {
     @Id
-    private String id;
+    private String activityId;
     private String userId;
     private ActivityType type;
     private Integer duration;

@@ -4,7 +4,12 @@ import com.fitness.ActivityService.dto.ActivityRequest;
 import com.fitness.ActivityService.dto.ActivityResponse;
 import com.fitness.ActivityService.entity.Activity;
 import com.fitness.ActivityService.repo.ActivityRepo;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -12,6 +17,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Slf4j
 public class ActivityService {
 
     @Autowired
@@ -19,6 +25,14 @@ public class ActivityService {
 
     @Autowired
     private  UserValidationService userValidationService;
+
+    @Autowired
+    private RabbitTemplate rabbitTemplate;
+
+    @Value("${rabbitmq.exchange.name}")
+    private String exchange;
+    @Value("${rabbitmq.routing.key}")
+    private String routingKey;
 
 
     public ActivityResponse trackActivity(ActivityRequest request) {
@@ -36,12 +50,20 @@ public class ActivityService {
                 additionalMetrics(request.getAdditionalMetrics()).
                 build();
         Activity savedActivity = activityRepo.save(activity);
+        /// publish to rabbitmq
+        try {
+            // Publish the activity to RabbitMQ
+            rabbitTemplate.convertAndSend(exchange, routingKey, savedActivity);
+        } catch (Exception e) {
+            // Handle any exceptions that occur during publishing
+            log.error("Failed to publish activity to RabbitMQ: " + e.getMessage());
+        }
         return mapToResponse(savedActivity);
     }
     
     private ActivityResponse mapToResponse(Activity activity) {
         ActivityResponse response = new ActivityResponse();
-        response.setId(activity.getId());
+        response.setId(activity.getActivityId());
         response.setUserId(activity.getUserId());
         response.setType(activity.getType());
         response.setDuration(activity.getDuration());
