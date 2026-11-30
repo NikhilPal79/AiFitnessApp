@@ -16,7 +16,7 @@ public class ActivityController {
     @Autowired
     private ActivityService activityService;
 
-    @PostMapping("/track")
+    @PostMapping
     public ResponseEntity<ActivityResponse> trackActivity(@RequestBody ActivityRequest request) {
         // Logic to track activity
         return ResponseEntity.ok(activityService.trackActivity(request));
