@@ -1,8 +1,13 @@
 spring:
   application:
-    name: ai-service
+    name: AI-Service
   mongodb:
     uri: mongodb://localhost:27017/fitnessRecommendation
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
 
 
 server:
@@ -17,3 +22,12 @@ eureka:
   client:
     service-url:
       defaultZone: http://localhost:8761/eureka/
+
+
+rabbitmq:
+  exchange:
+    name: fitness.exchange
+  queue:
+    name: activity.queue
+  routing:
+    key: activity.tracking
